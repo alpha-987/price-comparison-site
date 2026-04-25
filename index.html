@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceCompare</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .search-section {
+            margin-bottom: 40px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: block;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: #3498db;
+        }
+
+        .search-box::placeholder {
+            color: #95a5a6;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .product-card {
+            border: 1px solid #e1e8ed;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            transition: box-shadow 0.3s ease, transform 0.2s ease;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-4px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 220px;
+            background: #f8f9fa;
+            object-fit: cover;
+        }
+
+        .product-content {
+            padding: 20px;
+        }
+
+        .store-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .store-amazon { 
+            background: #ff9900; 
+            color: white; 
+        }
+
+        .store-flipkart { 
+            background: #2874f0; 
+            color: white; 
+        }
+
+        .store-meesho { 
+            background: #fd5c63; 
+            color: white; 
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-price {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #27ae60;
+            margin-bottom: 18px;
+        }
+
+        .buy-button {
+            width: 100%;
+            padding: 12px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .buy-button:hover {
+            background: #2980b9;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .no-results h3 {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            border: 3px solid #e1e8ed;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+
+            .product-content {
+                padding: 18px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 30px 0 15px;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>PriceCompare</h1>
+            <p>Compare prices across Amazon, Flipkart and Meesho</p>
+        </header>
+
+        <section class="search-section">
+            <input type="text" class="search-box" placeholder="Search products, books, electronics..." id="searchInput">
+        </section>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            Finding best deals...
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will load here -->
+        </div>
+    </div>
+
+    <script>
+        const productsData = [
+            {
+                id: 1,
+                name: "iPhone 15 Pro Max 256GB Natural Titanium",
+                price: "₹89,999",
+                store: "amazon",
+                image: "https://images.unsplash.com/photo-1690489875884-75f60f16eb8e?w=400&h=220&fit=crop",
+                link: "https://amazon.in/dp/B0CHX1W1XY"
+            },
+            {
+                id: 2,
+                name: "Samsung Galaxy S24 Ultra 256GB",
+                price: "₹1,14,999",
+                store: "flipkart",
+                image: "https://images.unsplash.com/photo-1701729672582-9ca0f7156993?w=400&h=220&fit=crop",
+                link: "https://flipkart.com/samsung-galaxy-s24-ultra"
+            },
+            {
+                id: 3,
+                name: "OnePlus 12 12GB+512GB",
+                price: "₹64,999",
+                store: "meesho",
+                image: "https://images.unsplash.com/photo-1592899677979-7611e7be596e?w=400&h=220&fit=crop",
+                link: "https://meesho.com/oneplus-12"
+            },
+            {
+                id: 4,
+                name: "Apple MacBook Air M2 16GB RAM",
+                price: "₹1,09,900",
+                store: "amazon",
+                image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=220&fit=crop",
+                link: "https://amazon.in/MacBook-Air-M2-Chip-16GB"
+            },
+            {
+                id: 5,
+                name: "Sony WH-1000XM5 Wireless Headphones",
+                price: "₹24,990",
+                store: "flipkart",
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=220&fit=crop",
+                link: "https://flipkart.com/sony-wh1000xm5"
+            },
+            {
+                id: 6,
+                name: "Atomic Habits by James Clear (Paperback)",
+                price: "₹399",
+                store: "meesho",
+                image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=220&fit=crop",
+                link: "https://meesho.com/atomic-habits"
+            },
+            {
+                id: 7,
+                name: "Nike Air Jordan 1 High OG",
+                price: "₹12,999",
+                store: "amazon",
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=220&fit=crop",
+                link: "https://amazon.in/nike-air-jordan-1"
+            },
+            {
+                id: 8,
+                name: "Dyson V15 Detect Absolute Cordless Vacuum",
+                price: "₹52,900",
+                store: "flipkart",
+                image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=400&h=220&fit=crop",
+                link: "https://flipkart.com/dyson-v15"
+            }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const productsGrid = document.getElementById('productsGrid');
+        const loading = document.getElementById('loading');
+
+        const storeNames = {
+            amazon: 'Amazon',
+            flipkart: 'Flipkart',
+            meesho: 'Meesho'
+        };
+
+        function showProducts(products) {
+            productsGrid.innerHTML = '';
+            
+            if (products.length === 0) {
+                productsGrid.innerHTML = `
+                    <div class="no-results">
+                        <h3>No products found</h3>
+                        <p>Try different keywords or check spelling</p>
+                    </div>
+                `;
+                return;
+            }
+
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image" 
+                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjhmOWZhIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk1YTVhNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='">
+                    <div class="product-content">
+                        <span class="store-tag store-${product.store}">${storeNames[product.store]}</span>
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">${product.price}</div>
+                        <a href="${product.link}" target="_blank" class="buy-button">Buy Now</a>
+                    </div>
+                `;
+                productsGrid.appendChild(card);
+            });
+        }
+
+        function searchProducts(query) {
+            loading.style.display = 'block';
+            productsGrid.innerHTML = '';
+            
+            setTimeout(() => {
+                const filtered = productsData.filter(product => 
+                    product.name.toLowerCase().includes(query.toLowerCase()) ||
+                    storeNames[product.store].toLowerCase().includes(query.toLowerCase())
+                );
+                showProducts(filtered);
+                loading.style.display = 'none';
+            }, 400);
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            if (query.length >= 2) {
+                searchProducts(query);
+            } else if (query.length === 0) {
+                showProducts(productsData);
+            }
+        });
+
+        // Load initial products
+        showProducts(productsData);
+    </script>
+</body>
+</html>
